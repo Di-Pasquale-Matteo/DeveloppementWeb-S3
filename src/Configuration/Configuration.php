@@ -16,10 +16,4 @@ class Configuration
         // Durée d'expiration des sessions en secondes
         return 120;
     }
-
-    public static function getAbsoluteURL() : string
-    {
-        return "http://localhost/~lebreton/PHP2223/Solutions/TD8AnProchain/web/controleurFrontal.php";
-    }
-
 }
