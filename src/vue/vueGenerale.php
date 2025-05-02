@@ -1,12 +1,20 @@
 <?php
 
+use Symfony\Component\HttpFoundation\UrlHelper;
+use Symfony\Component\Routing\Generator\UrlGenerator;
 use TheFeed\Lib\ConnexionUtilisateur;
+use TheFeed\Lib\Conteneur;
 
 /**
  * @var string $pagetitle
  * @var string $cheminVueBody
  * @var String[][] $messagesFlash
+ *
  */
+/** @var UrlGenerator $generateurUrl */
+$generateurUrl = Conteneur::recupererService("generateurUrl");
+/** @var UrlHelper $assistantUrl */
+$assistantUrl = Conteneur::recupererService("assistantUrl");
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -14,27 +22,26 @@ use TheFeed\Lib\ConnexionUtilisateur;
 <head>
     <title><?= $pagetitle ?></title>
     <meta charset="utf-8">
-    <link rel="stylesheet" href="../ressources/css/styles.css">
+    <link rel="stylesheet" href="<?=$assistantUrl->getAbsoluteUrl("../ressources/css/styles.css")?>">
 </head>
 
 <body>
     <header>
         <div id="titre" class="center">
-            <a href="controleurFrontal.php?controleur=publication&action=afficherListe"><span>The Feed</span></a>
+            <a href="<?= $generateurUrl->generate("afficherListe"); ?>"><span>The Feed</span></a>
             <nav>
-                <a href="controleurFrontal.php?controleur=publication&action=afficherListe">Accueil</a>
+                <a href="<?= $generateurUrl->generate("afficherListe"); ?>">Accueil</a>
                 <?php
                 if (!ConnexionUtilisateur::estConnecte()) {
                 ?>
-                    <a href="controleurFrontal.php?action=afficherFormulaireCreation&controleur=utilisateur">Inscription</a>
-                    <a href="controleurFrontal.php?action=afficherFormulaireConnexion&controleur=utilisateur">Connexion</a>
+                    <a href="<?= $generateurUrl->generate("afficherFormulaireCreation"); ?>">Inscription</a>
+                    <a href="<?= $generateurUrl->generate("afficherFormulaireConnexion"); ?>">Connexion</a>
                 <?php
                 } else {
-                    $idUtilisateurURL = rawurlencode(ConnexionUtilisateur::getIdUtilisateurConnecte());
                 ?>
-                    <a href="controleurFrontal.php?action=afficherPublications&controleur=utilisateur&idUtilisateur=<?= $idUtilisateurURL ?>">Ma
+                    <a href="<?= $generateurUrl->generate("afficherPublications", ["idUtilisateur" => ConnexionUtilisateur::getIdUtilisateurConnecte()]); ?>">Ma
                         page</a>
-                    <a href="controleurFrontal.php?action=deconnecter&controleur=utilisateur">Déconnexion</a>
+                    <a href="<?= $generateurUrl->generate("deconnecter")?>">Déconnexion</a>
                 <?php } ?>
             </nav>
         </div>

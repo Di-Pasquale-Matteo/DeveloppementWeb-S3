@@ -6,13 +6,13 @@ use PDO;
 
 class ConfigurationBDDMySQL implements ConfigurationBDDInterface
 {
-    private string $login = "";
-    private string $motDePasse = "";
+    private string $login = "dipasqualem";
+    private string $motDePasse = "*******";
 
     /** À l'IUT, vous avez une base de données nommée comme votre login
      * @var string
      */
-    private string $nomBDD = "";
+    private string $nomBDD = "dipasqualem";
     private string $hostname = "webinfo.iutmontp.univ-montp2.fr";
 
 

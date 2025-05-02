@@ -1,0 +1,5 @@
+{% for pub in publications %}
+    {{ include('vues/publications/composants/publication.html.twig', {'pub' : pub}) }}
+{% else %}
+    <p id="no-publications" class="center">Pas de publications pour le moment!</p>
+{% endfor %}

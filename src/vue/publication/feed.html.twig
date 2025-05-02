@@ -1,0 +1,25 @@
+{% extends "base.html.twig" %}
+
+{% block page_title %}The Feed{% endblock %}
+
+{% block page_content %}
+    <main id="the-feed-main">
+        <div id="feed">
+            {% if utilisateur %}
+            <form id="feedy-new" action="{{ route("creerDepuisFormulaire") }}" method="post">
+                <fieldset>
+                    <legend>Nouveau feedy</legend>
+                    <div>
+                           <textarea required id="message" minlength="1" maxlength="250" name="message"
+                                     placeholder="Qu'avez-vous en tête?"></textarea>
+                    </div>
+                    <div>
+                        <input id="feedy-new-submit" type="submit" value="Feeder!">
+                    </div>
+                </fieldset>
+            </form>
+            {% endif %}
+            {{ include('vues/publications/composants/liste_publications.html.twig', {'publications' : publications}) }}
+        </div>
+    </main>
+{% endblock %}

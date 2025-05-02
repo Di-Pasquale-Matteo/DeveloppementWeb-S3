@@ -10,47 +10,49 @@ use TheFeed\Modele\DataObject\Utilisateur;
 use TheFeed\Modele\Repository\PublicationRepository;
 use TheFeed\Modele\Repository\UtilisateurRepository;
 
+use Symfony\Component\Routing\Generator\UrlGenerator;
+use TheFeed\Lib\Conteneur;
+use Symfony\Component\HttpFoundation\Response;
+
+/** @var UrlGenerator $generateurUrl */
+$generateurUrl = Conteneur::recupererService("generateurUrl");
+
 class ControleurUtilisateur extends ControleurGenerique
 {
 
-    public static function afficherErreur($messageErreur = "", $controleur = ""): void
+    public static function afficherErreur($messageErreur = "", $controleur = ""): Response
     {
-        parent::afficherErreur($messageErreur, "utilisateur");
+        return parent::afficherErreur($messageErreur, "utilisateur");
     }
 
-    public static function afficherPublications(): void
+    public static function afficherPublications($idUtilisateur = null): Response
     {
-        if (isset($_REQUEST['idUtilisateur'])) {
-            $idUtilisateur = $_REQUEST['idUtilisateur'];
-            $utilisateur = (new UtilisateurRepository())->recupererParClePrimaire($idUtilisateur);
-            if ($utilisateur === null) {
-                MessageFlash::ajouter("error", "Login inconnu.");
-                ControleurUtilisateur::rediriger("publication", "afficherListe");
-            } else {
-                $loginHTML = htmlspecialchars($utilisateur->getLogin());
-                $publications = (new PublicationRepository())->recupererParAuteur($idUtilisateur);
-                ControleurUtilisateur::afficherVue('vueGenerale.php', [
-                    "publications" => $publications,
-                    "pagetitle" => "Page de $loginHTML",
-                    "cheminVueBody" => "utilisateur/page_perso.php"
-                ]);
-            }
+        $utilisateur = (new UtilisateurRepository())->recupererParClePrimaire($idUtilisateur);
+        if ($utilisateur === null) {
+            MessageFlash::ajouter("error", "Login inconnu.");
+            return ControleurUtilisateur::rediriger("afficherListe");
         } else {
-            MessageFlash::ajouter("error", "Login manquant.");
-            ControleurUtilisateur::rediriger("publication", "afficherListe");
+            $publications = (new PublicationRepository())->recupererParAuteur($idUtilisateur);
+//            return ControleurUtilisateur::afficherVue('vueGenerale.php', [
+//                "publications" => $publications,
+//                "pagetitle" => "Page de $loginHTML",
+//                "cheminVueBody" => "utilisateur/page_perso.php"
+//            ]);
+            return ControleurUtilisateur::afficherTwig("utilisateur/page_perso.html.twig", ["publications" => $publications, "loginUtilisateur" => $utilisateur->getLogin()]);
         }
     }
 
-    public static function afficherFormulaireCreation(): void
+    public static function afficherFormulaireCreation(): Response
     {
-        ControleurUtilisateur::afficherVue('vueGenerale.php', [
-            "pagetitle" => "Création d'un utilisateur",
-            "cheminVueBody" => "utilisateur/formulaireCreation.php",
-            "method" => Configuration::getDebug() ? "get" : "post",
-        ]);
+//        return ControleurUtilisateur::afficherVue('vueGenerale.php', [
+//            "pagetitle" => "Création d'un utilisateur",
+//            "cheminVueBody" => "utilisateur/formulaireCreation.php",
+//            "method" => Configuration::getDebug() ? "get" : "post",
+//        ]);
+        return ControleurUtilisateur::afficherTwig("utilisateur/inscription.html.twig");
     }
 
-    public static function creerDepuisFormulaire(): void
+    public static function creerDepuisFormulaire(): Response
     {
         if (
             isset($_POST['login']) && isset($_POST['mot-de-passe']) && isset($_POST['email'])
@@ -63,28 +65,28 @@ class ControleurUtilisateur extends ControleurGenerique
 
             if (strlen($login) < 4 || strlen($login) > 20) {
                 MessageFlash::ajouter("error", "Le login doit être compris entre 4 et 20 caractères!");
-                ControleurUtilisateur::rediriger("utilisateur", "afficherFormulaireCreation");
+                return ControleurUtilisateur::rediriger("afficherFormulaireConnexion");
             }
             if (!preg_match("#^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,20}$#", $motDePasse)) {
                 MessageFlash::ajouter("error", "Mot de passe invalide!");
-                ControleurUtilisateur::rediriger("utilisateur", "afficherFormulaireCreation");
+                return ControleurUtilisateur::rediriger("afficherFormulaireConnexion");
             }
             if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
                 MessageFlash::ajouter("error", "L'adresse mail est incorrecte!");
-                ControleurUtilisateur::rediriger("utilisateur", "afficherFormulaireCreation");
+                return ControleurUtilisateur::rediriger("afficherFormulaireConnexion");
             }
 
             $utilisateurRepository = new UtilisateurRepository();
             $utilisateur = $utilisateurRepository->recupererParLogin($login);
             if ($utilisateur != null) {
                 MessageFlash::ajouter("error", "Ce login est déjà pris!");
-                ControleurUtilisateur::rediriger("utilisateur", "afficherFormulaireCreation");
+                return ControleurUtilisateur::rediriger("afficherFormulaireConnexion");
             }
 
             $utilisateur = $utilisateurRepository->recupererParEmail($email);
             if ($utilisateur != null) {
                 MessageFlash::ajouter("error", "Un compte est déjà enregistré avec cette adresse mail!");
-                ControleurUtilisateur::rediriger("utilisateur", "afficherFormulaireCreation");
+                return ControleurUtilisateur::rediriger("afficherFormulaireConnexion");
             }
 
             $mdpHache = MotDePasse::hacher($motDePasse);
@@ -98,7 +100,7 @@ class ControleurUtilisateur extends ControleurGenerique
             $extensionFichier = end($explosion);
             if (!in_array($extensionFichier, ['png', 'jpg', 'jpeg'])) {
                 MessageFlash::ajouter("error", "La photo de profil n'est pas au bon format!");
-                ControleurUtilisateur::rediriger("utilisateur", "afficherFormulaireCreation");
+                return ControleurUtilisateur::rediriger("afficherFormulaireConnexion");
             }
             // La photo de profil sera enregistrée avec un nom de fichier aléatoire
             $nomFichierPhoto = uniqid() . '.' . $extensionFichier;
@@ -110,27 +112,28 @@ class ControleurUtilisateur extends ControleurGenerique
             $utilisateurRepository->ajouter($utilisateur);
 
             MessageFlash::ajouter("success", "L'utilisateur a bien été créé !");
-            ControleurUtilisateur::rediriger("publication", "afficherListe");
+            return ControleurUtilisateur::rediriger("afficherListe");
         } else {
             MessageFlash::ajouter("error", "Login, nom, prenom ou mot de passe manquant.");
-            ControleurUtilisateur::rediriger("utilisateur", "afficherFormulaireCreation");
+            return ControleurUtilisateur::rediriger("afficherFormulaireConnexion");
         }
     }
 
-    public static function afficherFormulaireConnexion(): void
+    public static function afficherFormulaireConnexion(): Response
     {
-        ControleurUtilisateur::afficherVue('vueGenerale.php', [
-            "pagetitle" => "Formulaire de connexion",
-            "cheminVueBody" => "utilisateur/formulaireConnexion.php",
-            "method" => Configuration::getDebug() ? "get" : "post",
-        ]);
+//        return ControleurUtilisateur::afficherVue('vueGenerale.php', [
+//            "pagetitle" => "Formulaire de connexion",
+//            "cheminVueBody" => "utilisateur/formulaireConnexion.php",
+//            "method" => Configuration::getDebug() ? "get" : "post",
+//        ]);
+        return ControleurUtilisateur::afficherTwig("utilisateur/connexion.html.twig");
     }
 
-    public static function connecter(): void
+    public static function connecter(): Response
     {
         if (!(isset($_POST['login']) && isset($_POST['mot-de-passe']))) {
             MessageFlash::ajouter("error", "Login ou mot de passe manquant.");
-            ControleurUtilisateur::rediriger("utilisateur", "afficherFormulaireConnexion");
+            return ControleurUtilisateur::rediriger("afficherFormulaireConnexion");
         }
         $utilisateurRepository = new UtilisateurRepository();
         /** @var Utilisateur $utilisateur */
@@ -138,27 +141,27 @@ class ControleurUtilisateur extends ControleurGenerique
 
         if ($utilisateur == null) {
             MessageFlash::ajouter("error", "Login inconnu.");
-            ControleurUtilisateur::rediriger("utilisateur", "afficherFormulaireConnexion");
+            return ControleurUtilisateur::rediriger("afficherFormulaireConnexion");
         }
 
         if (!MotDePasse::verifier($_POST["mot-de-passe"], $utilisateur->getMdpHache())) {
             MessageFlash::ajouter("error", "Mot de passe incorrect.");
-            ControleurUtilisateur::rediriger("utilisateur", "afficherFormulaireConnexion");
+            return ControleurUtilisateur::rediriger("afficherFormulaireConnexion");
         }
 
         ConnexionUtilisateur::connecter($utilisateur->getIdUtilisateur());
         MessageFlash::ajouter("success", "Connexion effectuée.");
-        ControleurUtilisateur::rediriger("publication", "afficherListe");
+        return ControleurUtilisateur::rediriger("afficherListe");
     }
 
-    public static function deconnecter(): void
+    public static function deconnecter(): Response
     {
         if (!ConnexionUtilisateur::estConnecte()) {
             MessageFlash::ajouter("error", "Utilisateur non connecté.");
-            ControleurUtilisateur::rediriger("publication", "afficherListe");
+            return ControleurUtilisateur::rediriger("afficherListe");
         }
         ConnexionUtilisateur::deconnecter();
         MessageFlash::ajouter("success", "L'utilisateur a bien été déconnecté.");
-        ControleurUtilisateur::rediriger("publication", "afficherListe");
+        return ControleurUtilisateur::rediriger("afficherListe");
     }
 }

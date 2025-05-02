@@ -1,0 +1,11 @@
+{% extends "base.html.twig" %}
+
+{% block page_title %}Page de {{ loginUtilisateur }}{% endblock %}
+
+{% block page_content %}
+    <main id="the-feed-main">
+        <div id="feed">
+            {{ include('vues/publications/composants/liste_publications.html.twig', {'publications' : publications}) }}
+        </div>
+    </main>
+{% endblock %}

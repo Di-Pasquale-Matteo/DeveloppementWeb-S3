@@ -1,11 +1,20 @@
 <?php
+use Symfony\Component\HttpFoundation\UrlHelper;
+use Symfony\Component\Routing\Generator\UrlGenerator;
+use TheFeed\Lib\Conteneur;
+
 /**
  * @var string $login
  * @var string $adresseMail
  */
+
+/** @var UrlGenerator $generateurUrl */
+$generateurUrl = Conteneur::recupererService("generateurUrl");
+/** @var UrlHelper $assistantUrl */
+$assistantUrl = Conteneur::recupererService("assistantUrl");
 ?>
 <main>
-    <form action="controleurFrontal.php?controleur=utilisateur&action=creerDepuisFormulaire" id="form-access" class="center" method="post" enctype="multipart/form-data">
+    <form action="<?= $generateurUrl->generate("creerDepuisFormulaireInscription"); ?>" id="form-access" class="center" method="post" enctype="multipart/form-data">
     <fieldset>
         <legend>Inscription</legend>
         <div class="access-container">

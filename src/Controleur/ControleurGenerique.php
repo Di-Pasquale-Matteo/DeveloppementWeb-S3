@@ -2,44 +2,58 @@
 
 namespace TheFeed\Controleur;
 
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use TheFeed\Lib\MessageFlash;
+use Symfony\Component\HttpFoundation\Response;
+use TheFeed\Lib\Conteneur;
+use Twig\Environment;
 
-class ControleurGenerique {
+class   ControleurGenerique {
 
-    protected static function afficherVue(string $cheminVue, array $parametres = []): void
+    protected static function afficherVue(string $cheminVue, array $parametres = []): Response
     {
         extract($parametres);
         $messagesFlash = MessageFlash::lireTousMessages();
+        ob_start();
         require __DIR__ . "/../vue/$cheminVue";
+        $corpsReponse = ob_get_clean();
+        return new Response($corpsReponse);
     }
 
     // https://stackoverflow.com/questions/768431/how-do-i-make-a-redirect-in-php
-    protected static function rediriger(string $controleur = "", string $action = ""): void
+    protected static function rediriger(string $route = "/", array $parametres = []): RedirectResponse
     {
-        $controleurURL = rawurlencode($controleur);
-        $actionURL = rawurlencode($action);
-        $url = "./controleurFrontal.php?controleur=$controleurURL&action=$actionURL";
+        global $generateurUrl;
+        $generateurUrl = Conteneur::recupererService("generateurUrl");
+        $url = $generateurUrl->generate($route);
+        foreach ($parametres as $key => $value) {
+            $url = str_replace("{" . $key . "}", $value, $url);
+        }
 
         // L'en-tête 'Location' permet d'effectuer une redirection
         // https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Location
-        $header = "Location: $url";
-        header($header);
-        exit();
+        return new RedirectResponse($url);
     }
 
-    public static function afficherErreur($messageErreur = "", $controleur = ""): void
+    public static function afficherErreur($messageErreur = "", $statusCode = 400): Response
     {
-        $messageErreurVue = "Problème";
-        if ($controleur !== "")
-            $messageErreurVue .= " avec le contrôleur $controleur";
-        if ($messageErreur !== "")
-            $messageErreurVue .= " : $messageErreur";
+//        $reponse = ControleurGenerique::afficherVue('vueGenerale.php', [
+//            "pagetitle" => "Problème",
+//            "cheminVueBody" => "erreur.php",
+//            "errorMessage" => $messageErreur
+//        ]);
+        $reponse = ControleurGenerique::afficherTwig("erreur.html.twig",["messageErreur" => $messageErreur]);
 
-        ControleurGenerique::afficherVue('vueGenerale.php', [
-            "pagetitle" => "Problème",
-            "cheminVueBody" => "erreur.php",
-            "errorMessage" => $messageErreurVue
-        ]);
+        $reponse->setStatusCode($statusCode);
+        return $reponse;
+    }
+
+    protected static function afficherTwig(string $cheminVue, array $parametres = []): Response
+    {
+        /** @var Environment $twig */
+        $twig = Conteneur::recupererService("twig");
+        $corpsReponse = $twig->render($cheminVue, $parametres);
+        return new Response($corpsReponse);
     }
 
 }

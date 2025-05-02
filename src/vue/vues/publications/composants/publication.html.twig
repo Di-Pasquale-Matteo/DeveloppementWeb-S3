@@ -1,0 +1,15 @@
+<div class="feedy">
+    <div class="feedy-header">
+        <a href="{{ route("afficherPublications", {"idUtilisateur" : pub.auteur.idUtilisateur}) }}">
+            <img class="avatar"
+                 src="{{ asset("../ressources/img/utilisateurs/" ~ pub.auteur.nomPhotoDeProfil) }}"
+                 alt="avatar de l'utilisateur">
+        </a>
+        <div class="feedy-info">
+            <span>{{pub.auteur.login}}</span>
+            <span> - </span>
+            <span>{{ pub.date|date("d F Y") }}</span>
+            <p>{{pub.message}}</p>
+        </div>
+    </div>
+</div>

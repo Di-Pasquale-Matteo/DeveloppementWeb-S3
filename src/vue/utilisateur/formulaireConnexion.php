@@ -1,5 +1,18 @@
+<?php
+
+use Symfony\Component\HttpFoundation\UrlHelper;
+use Symfony\Component\Routing\Generator\UrlGenerator;
+use TheFeed\Lib\Conteneur;
+
+/** @var UrlGenerator $generateurUrl */
+$generateurUrl = Conteneur::recupererService("generateurUrl");
+/** @var UrlHelper $assistantUrl */
+$assistantUrl = Conteneur::recupererService("assistantUrl");
+?>
+
+
 <main>
-    <form action="controleurFrontal.php?controleur=utilisateur&action=connecter" id="form-access" class="center" method="post">
+    <form action="<?= $generateurUrl->generate("connecter"); ?>" id="form-access" class="center" method="post">
     <fieldset>
         <legend>Connexion</legend>
         <div class="access-container">
