@@ -3,3 +3,5 @@
 ressources/img/utilisateurs/
 /vendor/
 /composer.lock
+/reports/
+/.phpunit.cache/

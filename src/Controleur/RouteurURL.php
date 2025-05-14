@@ -18,6 +18,10 @@ use Symfony\Component\HttpKernel\Controller\ControllerResolver;
 use TheFeed\Lib\ConnexionUtilisateur;
 use TheFeed\Lib\Conteneur;
 
+use Symfony\Component\Config\FileLocator;
+use Symfony\Component\Routing\Loader\AttributeDirectoryLoader;
+use TheFeed\Lib\AttributeRouteControllerLoader;
+
 use TheFeed\Lib\MessageFlash;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
@@ -25,49 +29,17 @@ use Twig\TwigFunction;
 
 class RouteurURL
 {
-    public static function traiterRequete()
+    public static function traiterRequete(): void
     {
         $requete = Request::createFromGlobals();
+
+        $fileLocator = new FileLocator(__DIR__);
+        $attrClassLoader = new AttributeRouteControllerLoader();
+        $routes = (new AttributeDirectoryLoader($fileLocator, $attrClassLoader))->load(__DIR__);
+
         $contexteRequete = (new RequestContext())->fromRequest($requete);
 
-
-        $routes = new RouteCollection();
-        $route = new Route(
-            path: "/publications",
-            defaults: [
-                "_controller" => "\TheFeed\Controleur\ControleurPublication::afficherListe",
-            ], methods: [Request::METHOD_GET],
-        );
-        $routes->add("afficherListe", $route);
-        $route = new Route(
-            path: "/publications",
-            defaults: [
-                "_controller" => "\TheFeed\Controleur\ControleurPublication::creerDepuisFormulaire",
-            ], methods: [Request::METHOD_POST],
-        );
-        $routes->add("creerDepuisFormulaire", $route);
-
-        $route = new Route(
-            path: "/",
-            defaults: [
-                "_controller" => "\TheFeed\Controleur\ControleurPublication::afficherListe",
-            ]
-        );
-        $routes->add("/", $route);
-
-        // Route afficherFormulaireConnexion
-        $route = new Route(
-            path: "/connexion",
-            defaults: [
-                "_controller" => "\TheFeed\Controleur\ControleurUtilisateur::afficherFormulaireConnexion",
-                // Syntaxes équivalentes
-                // "_controller" => ControleurUtilisateur::class . "::afficherFormulaireConnexion",
-                // "_controller" => [ControleurUtilisateur::class, "afficherFormulaireConnexion"],
-            ],
-            methods: [Request::METHOD_GET]
-        );
-        $routes->add("afficherFormulaireConnexion", $route);
-
+        //DEBUT ROUTES
         $route = new Route(
             path: "/connexion",
             defaults: [
@@ -111,6 +83,9 @@ class RouteurURL
             ], methods: [Request::METHOD_GET],
         );
         $routes->add("afficherPublications", $route);
+
+
+        //FIN ROUTES
 
         $generateurUrl = new UrlGenerator($routes, $contexteRequete);
         $assistantUrl = new UrlHelper(new RequestStack(), $contexteRequete);

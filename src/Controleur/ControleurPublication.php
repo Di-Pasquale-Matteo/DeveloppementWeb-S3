@@ -2,19 +2,24 @@
 
 namespace TheFeed\Controleur;
 
+use Symfony\Component\Routing\Attribute\Route;
 use TheFeed\Lib\ConnexionUtilisateur;
 use TheFeed\Lib\MessageFlash;
 use TheFeed\Modele\DataObject\Publication;
 use TheFeed\Modele\Repository\PublicationRepository;
 use TheFeed\Modele\Repository\UtilisateurRepository;
 use Symfony\Component\HttpFoundation\Response;
+use TheFeed\Service\Exception\ServiceException;
+use TheFeed\Service\PublicationService;
 
 class ControleurPublication extends ControleurGenerique
 {
 
+    #[Route(path: '/', name:'/', methods:["GET"])]
+    #[Route(path: '/publications', name:'afficherListe', methods:["GET"])]
     public static function afficherListe(): Response
     {
-        $publications = (new PublicationRepository())->recuperer();
+        $publications = (new PublicationService)->recupererPublications();
 //        return ControleurPublication::afficherVue('vueGenerale.php', [
 //            "publications" => $publications,
 //            "pagetitle" => "The Feed",
@@ -23,30 +28,19 @@ class ControleurPublication extends ControleurGenerique
         return ControleurPublication::afficherTwig("publication/feed.html.twig", ["publications" => $publications]);
     }
 
+    #[Route(path: '/publications', name:'creerDepuisFormulaire', methods:["POST"])]
     public static function creerDepuisFormulaire(): Response
     {
         $idUtilisateurConnecte = ConnexionUtilisateur::getIdUtilisateurConnecte();
-        $utilisateur = (new UtilisateurRepository())->recupererParClePrimaire($idUtilisateurConnecte);
-
-        if ($utilisateur == null) {
-            MessageFlash::ajouter("error", "Il faut être connecté pour publier un feed");
-            return ControleurPublication::rediriger('afficherFormulaireConnexion');
-        }
-        
         $message = $_POST['message'];
-        if ($message == null || $message == "") {
-            MessageFlash::ajouter("error", "Le message ne peut pas être vide!");
-            return ControleurPublication::rediriger('afficherListe');
-        }
-        if (strlen($message) > 250) {
-            MessageFlash::ajouter("error", "Le message ne peut pas dépasser 250 caractères!");
-            return ControleurPublication::rediriger('afficherListe');
-        }
 
-        $publication = Publication::construire($message, $utilisateur);
-        (new PublicationRepository())->ajouter($publication);
-
-        return ControleurPublication::rediriger('creerDepuisFormulaire');
+        try {
+            (new PublicationService)->creerPublication($idUtilisateurConnecte, $message);
+            return ControleurPublication::rediriger('creerDepuisFormulaire');
+        } catch (ServiceException $e) {
+            MessageFlash::ajouter("error", $e->getMessage());
+        }
+        return ControleurPublication::rediriger('afficherListe');
     }
 
 
