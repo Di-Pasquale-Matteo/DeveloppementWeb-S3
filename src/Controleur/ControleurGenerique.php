@@ -8,9 +8,9 @@ use Symfony\Component\HttpFoundation\Response;
 use TheFeed\Lib\Conteneur;
 use Twig\Environment;
 
-class   ControleurGenerique {
+class  ControleurGenerique {
 
-    protected static function afficherVue(string $cheminVue, array $parametres = []): Response
+    protected function afficherVue(string $cheminVue, array $parametres = []): Response
     {
         extract($parametres);
         $messagesFlash = MessageFlash::lireTousMessages();
@@ -21,7 +21,7 @@ class   ControleurGenerique {
     }
 
     // https://stackoverflow.com/questions/768431/how-do-i-make-a-redirect-in-php
-    protected static function rediriger(string $route = "/", array $parametres = []): RedirectResponse
+    protected function rediriger(string $route = "/", array $parametres = []): RedirectResponse
     {
         global $generateurUrl;
         $generateurUrl = Conteneur::recupererService("generateurUrl");
@@ -35,7 +35,7 @@ class   ControleurGenerique {
         return new RedirectResponse($url);
     }
 
-    public static function afficherErreur($messageErreur = "", $statusCode = 400): Response
+    public function afficherErreur($messageErreur = "", $statusCode = 400): Response
     {
 //        $reponse = ControleurGenerique::afficherVue('vueGenerale.php', [
 //            "pagetitle" => "Problème",
@@ -48,7 +48,7 @@ class   ControleurGenerique {
         return $reponse;
     }
 
-    protected static function afficherTwig(string $cheminVue, array $parametres = []): Response
+    protected function afficherTwig(string $cheminVue, array $parametres = []): Response
     {
         /** @var Environment $twig */
         $twig = Conteneur::recupererService("twig");

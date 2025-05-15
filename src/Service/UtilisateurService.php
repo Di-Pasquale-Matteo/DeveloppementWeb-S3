@@ -6,15 +6,23 @@ use TheFeed\Lib\ConnexionUtilisateur;
 use TheFeed\Lib\MotDePasse;
 use TheFeed\Modele\DataObject\Utilisateur;
 use TheFeed\Modele\Repository\UtilisateurRepository;
+use TheFeed\Modele\Repository\UtilisateurRepositoryInteface;
 use TheFeed\Service\Exception\ServiceException;
 
-class UtilisateurService {
+class UtilisateurService implements UtilisateurServiceInterface
+{
+
+    private UtilisateurRepository $utilisateurRepository;
+
+    public function __construct(UtilisateurRepositoryInteface $utilisateurRepository) {
+        $this->utilisateurRepository = $utilisateurRepository;
+    }
 
     /**
      * @throws ServiceException
      */
     public function recupererUtilisateurParId($idUtilisateur, $autoriserNull): ?Utilisateur {
-        $utilisateur = (new UtilisateurRepository)->recupererParClePrimaire($idUtilisateur);
+        $utilisateur = $this->utilisateurRepository->recupererParClePrimaire($idUtilisateur);
         if (!$autoriserNull && $utilisateur == null) {
             throw new ServiceException("L'utilisateur n'existe pas!");
         }
@@ -39,13 +47,12 @@ class UtilisateurService {
                 throw new ServiceException("L'adresse mail est incorrecte:");
             }
 
-            $utilisateurRepository = new UtilisateurRepository();
-            $utilisateur = $utilisateurRepository->recupererParLogin($login);
+            $utilisateur = $this->utilisateurRepository->recupererParLogin($login);
             if ($utilisateur != null) {
                 throw new ServiceException("Ce login est déjà pris!");
             }
 
-            $utilisateur = $utilisateurRepository->recupererParEmail($email);
+            $utilisateur = $this->utilisateurRepository->recupererParEmail($email);
             if ($utilisateur != null) {
                 throw new ServiceException("Un compte est déjà enregistré avec cette adresse mail!");
             }
@@ -65,7 +72,7 @@ class UtilisateurService {
             move_uploaded_file($source, $destination);
 
             $utilisateur = Utilisateur::construire($login, $mdpHache, $email, $nomFichierPhoto);
-            $utilisateurRepository->ajouter($utilisateur);
+            $this->utilisateurRepository->ajouter($utilisateur);
         } else {
             throw new ServiceException("Login, nom, prenom ou mot de passe manquant.");
         }
@@ -79,9 +86,8 @@ class UtilisateurService {
             throw new ServiceException("Login ou mot de passe manquant.");
         }
 
-        $utilisateurRepository = new UtilisateurRepository();
         /** @var Utilisateur $utilisateur */
-        $utilisateur = $utilisateurRepository->recupererParLogin($login);
+        $utilisateur = $this->utilisateurRepository->recupererParLogin($login);
 
         if ($utilisateur == null) {
             throw new ServiceException("Login inconnu.");

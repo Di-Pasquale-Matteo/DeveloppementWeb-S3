@@ -16,7 +16,10 @@ use TheFeed\Lib\Conteneur;
 use Symfony\Component\HttpFoundation\Response;
 use TheFeed\Service\Exception\ServiceException;
 use TheFeed\Service\PublicationService;
+use TheFeed\Service\PublicationServiceInterface;
 use TheFeed\Service\UtilisateurService;
+use TheFeed\Service\UtilisateurServiceInterface;
+
 
 /** @var UrlGenerator $generateurUrl */
 $generateurUrl = Conteneur::recupererService("generateurUrl");
@@ -24,83 +27,86 @@ $generateurUrl = Conteneur::recupererService("generateurUrl");
 class ControleurUtilisateur extends ControleurGenerique
 {
 
-    public static function afficherErreur($messageErreur = "", $controleur = ""): Response
-    {
-        return parent::afficherErreur($messageErreur, "utilisateur");
-    }
+    public function __construct(private UtilisateurServiceInterface $utilisateurService,
+        private PublicationServiceInterface $publicationService){}
 
-    public static function afficherPublications($idUtilisateur = null): Response
+    #[Route(path: '/utilisateurs/{idUtilisateur}/publications', name:'afficherPublications', methods:["GET"])]
+    public function afficherPublications($idUtilisateur = null): Response
     {
         try {
-            $utilisateur = (new UtilisateurService)->recupererUtilisateurParId($idUtilisateur, false);
+            $utilisateur = $this->utilisateurService->recupererUtilisateurParId($idUtilisateur, false);
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
-            return ControleurUtilisateur::rediriger("afficherListe");
+            return (new ControleurGenerique())->rediriger("afficherListe");
         }
-        $publications = (new PublicationService)->recupererPuublicationsUtilisateur($idUtilisateur);
-        return ControleurUtilisateur::afficherTwig("utilisateur/page_perso.html.twig", ["publications" => $publications, "loginUtilisateur" => $utilisateur->getLogin()]);
+        $publications = $this->publicationService->recupererPuublicationsUtilisateur($idUtilisateur);
+        return (new ControleurGenerique())->afficherTwig("utilisateur/page_perso.html.twig", ["publications" => $publications, "loginUtilisateur" => $utilisateur->getLogin()]);
     }
 
-    public static function afficherFormulaireCreation(): Response
+    #[Route(path: '/inscription', name:'afficherFormulaireCreation', methods:["GET"])]
+    public function afficherFormulaireCreation(): Response
     {
-//        return ControleurUtilisateur::afficherVue('vueGenerale.php', [
+//        return (new ControleurGenerique())->afficherVue('vueGenerale.php', [
 //            "pagetitle" => "Création d'un utilisateur",
 //            "cheminVueBody" => "utilisateur/formulaireCreation.php",
 //            "method" => Configuration::getDebug() ? "get" : "post",
 //        ]);
-        return ControleurUtilisateur::afficherTwig("utilisateur/inscription.html.twig");
+        return (new ControleurGenerique())->afficherTwig("utilisateur/inscription.html.twig");
     }
 
-    public static function creerDepuisFormulaire(): Response
+    #[Route(path: '/inscription', name:'creerDepuisFormulaireInscription', methods:["POST"])]
+    public function creerDepuisFormulaire(): Response
     {
         $login = $_POST['login'] ?? null;
         $motDePasse = $_POST['mot-de-passe'] ?? null;
         $email = $_POST['email'] ?? null;
         $donneesPhotoDeProfil = $_FILES['donnees-photo-de-profil'] ?? null;
         try {
-            (new UtilisateurService)->creerUtilisateur($login, $motDePasse, $email, $donneesPhotoDeProfil);
+            $this->utilisateurService->creerUtilisateur($login, $motDePasse, $email, $donneesPhotoDeProfil);
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
-            return ControleurUtilisateur::rediriger("afficherFormulaireCreation");
+            return (new ControleurGenerique())->rediriger("afficherFormulaireCreation");
         }
         MessageFlash::ajouter("success", "L'utilisateur a bien été créé !");
-        return ControleurUtilisateur::rediriger("afficherListe");
+        return (new ControleurGenerique())->rediriger("afficherListe");
     }
 
     #[Route(path: '/connexion', name:'afficherFormulaireConnexion', methods:["GET"])]
-    public static function afficherFormulaireConnexion(): Response
+    public function afficherFormulaireConnexion(): Response
     {
-//        return ControleurUtilisateur::afficherVue('vueGenerale.php', [
+//        return (new ControleurGenerique())->afficherVue('vueGenerale.php', [
 //            "pagetitle" => "Formulaire de connexion",
 //            "cheminVueBody" => "utilisateur/formulaireConnexion.php",
 //            "method" => Configuration::getDebug() ? "get" : "post",
 //        ]);
-        return ControleurUtilisateur::afficherTwig("utilisateur/connexion.html.twig");
+        return (new ControleurGenerique())->afficherTwig("utilisateur/connexion.html.twig");
     }
 
-    public static function connecter(): Response
+    #[Route(path: '/connexion', name:'connecter', methods:["POST"])]
+    public function connecter(): Response
     {
         $login = $_POST['login'] ?? null;
         $motDePasse = $_POST['mot-de-passe'] ?? null;
         try{
-            (new UtilisateurService)->connecterUtilisateur($login, $motDePasse);
+            $this->utilisateurService->connecterUtilisateur($login, $motDePasse);
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
-            return ControleurUtilisateur::rediriger("afficherFormulaireConnexion");
+            return (new ControleurGenerique())->rediriger("afficherFormulaireConnexion");
         }
         MessageFlash::ajouter("success", "Connexion effectuée.");
-        return ControleurUtilisateur::rediriger("afficherListe");
+        return (new ControleurGenerique())->rediriger("afficherListe");
     }
 
-    public static function deconnecter(): Response
+    #[Route(path: '/deconnexion', name:'deconnecter', methods:["GET"])]
+    public function deconnecter(): Response
     {
         try {
-            (new UtilisateurService)->deconnecterUtilisateur();
+            $this->utilisateurService->deconnecterUtilisateur();
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
-            return ControleurUtilisateur::rediriger("afficherListe");
+            return (new ControleurGenerique())->rediriger("afficherListe");
         }
         MessageFlash::ajouter("success", "L'utilisateur a bien été déconnecté.");
-        return ControleurUtilisateur::rediriger("afficherListe");
+        return (new ControleurGenerique())->rediriger("afficherListe");
     }
 }

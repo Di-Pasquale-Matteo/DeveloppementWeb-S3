@@ -7,40 +7,42 @@ use TheFeed\Lib\ConnexionUtilisateur;
 use TheFeed\Lib\MessageFlash;
 use TheFeed\Modele\DataObject\Publication;
 use TheFeed\Modele\Repository\PublicationRepository;
-use TheFeed\Modele\Repository\UtilisateurRepository;
 use Symfony\Component\HttpFoundation\Response;
 use TheFeed\Service\Exception\ServiceException;
 use TheFeed\Service\PublicationService;
+use TheFeed\Service\PublicationServiceInterface;
 
 class ControleurPublication extends ControleurGenerique
 {
 
+    public function __construct(private PublicationServiceInterface $publicationService) {}
+
     #[Route(path: '/', name:'/', methods:["GET"])]
     #[Route(path: '/publications', name:'afficherListe', methods:["GET"])]
-    public static function afficherListe(): Response
+    public function afficherListe(): Response
     {
-        $publications = (new PublicationService)->recupererPublications();
-//        return ControleurPublication::afficherVue('vueGenerale.php', [
+        $publications = $this->publicationService->recupererPublications();
+//        return (new ControleurGenerique())->afficherVue('vueGenerale.php', [
 //            "publications" => $publications,
 //            "pagetitle" => "The Feed",
 //            "cheminVueBody" => "publication/liste.php"
 //        ]);
-        return ControleurPublication::afficherTwig("publication/feed.html.twig", ["publications" => $publications]);
+        return (new ControleurGenerique())->afficherTwig("publication/feed.html.twig", ["publications" => $publications]);
     }
 
     #[Route(path: '/publications', name:'creerDepuisFormulaire', methods:["POST"])]
-    public static function creerDepuisFormulaire(): Response
+    public function creerDepuisFormulaire(): Response
     {
         $idUtilisateurConnecte = ConnexionUtilisateur::getIdUtilisateurConnecte();
         $message = $_POST['message'];
 
         try {
-            (new PublicationService)->creerPublication($idUtilisateurConnecte, $message);
-            return ControleurPublication::rediriger('creerDepuisFormulaire');
+            $this->publicationService->creerPublication($idUtilisateurConnecte, $message);
+            return (new ControleurGenerique())->rediriger('creerDepuisFormulaire');
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
         }
-        return ControleurPublication::rediriger('afficherListe');
+        return (new ControleurGenerique())->rediriger('afficherListe');
     }
 
 
