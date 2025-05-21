@@ -5,7 +5,7 @@ namespace TheFeed\Modele\Repository;
 use PDOStatement;
 use TheFeed\Modele\DataObject\Utilisateur;
 
-interface UtilisateurRepositoryInteface
+interface UtilisateurRepositoryInterface
 {
     /**
      * @return Utilisateur[]

@@ -5,10 +5,12 @@ namespace TheFeed\Controleur;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use TheFeed\Lib\MessageFlash;
 use Symfony\Component\HttpFoundation\Response;
-use TheFeed\Lib\Conteneur;
 use Twig\Environment;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 
 class  ControleurGenerique {
+
+    public function __construct(private ContainerInterface $container){}
 
     protected function afficherVue(string $cheminVue, array $parametres = []): Response
     {
@@ -24,7 +26,7 @@ class  ControleurGenerique {
     protected function rediriger(string $route = "/", array $parametres = []): RedirectResponse
     {
         global $generateurUrl;
-        $generateurUrl = Conteneur::recupererService("generateurUrl");
+        $generateurUrl = $this->container->get("Symfony\Component\Routing\Generator\UrlGenerator");
         $url = $generateurUrl->generate($route);
         foreach ($parametres as $key => $value) {
             $url = str_replace("{" . $key . "}", $value, $url);
@@ -51,7 +53,7 @@ class  ControleurGenerique {
     protected function afficherTwig(string $cheminVue, array $parametres = []): Response
     {
         /** @var Environment $twig */
-        $twig = Conteneur::recupererService("twig");
+        $twig = $this->container->get("Twig\Environment");
         $corpsReponse = $twig->render($cheminVue, $parametres);
         return new Response($corpsReponse);
     }

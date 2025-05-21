@@ -6,16 +6,16 @@ use TheFeed\Modele\DataObject\Publication;
 use TheFeed\Modele\Repository\PublicationRepository;
 use TheFeed\Modele\Repository\PublicationRepositoryInterface;
 use TheFeed\Modele\Repository\UtilisateurRepository;
-use TheFeed\Modele\Repository\UtilisateurRepositoryInteface;
+use TheFeed\Modele\Repository\UtilisateurRepositoryInterface;
 use TheFeed\Service\Exception\ServiceException;
 
 class PublicationService implements PublicationServiceInterface
 {
 
-    private PublicationRepository $publicationRepository;
-    private UtilisateurRepository $utilisateurRepository;
+    private PublicationRepositoryInterface $publicationRepository;
+    private UtilisateurRepositoryInterface $utilisateurRepository;
 
-    public function __construct(PublicationRepositoryInterface $publicationRepository, UtilisateurRepositoryInteface $utilisateurRepository) {
+    public function __construct(PublicationRepositoryInterface $publicationRepository, UtilisateurRepositoryInterface $utilisateurRepository) {
         $this->publicationRepository = $publicationRepository;
         $this->utilisateurRepository = $utilisateurRepository;
     }
@@ -24,7 +24,7 @@ class PublicationService implements PublicationServiceInterface
         return $this->publicationRepository->recuperer();
     }
 
-    public function recupererPuublicationsUtilisateur($idUtilisateur): array{
+    public function recupererPublicationsUtilisateur($idUtilisateur): array{
         return $this->publicationRepository->recupererParAuteur($idUtilisateur);
     }
 

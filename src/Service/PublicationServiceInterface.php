@@ -8,7 +8,7 @@ interface PublicationServiceInterface
 {
     public function recupererPublications(): array;
 
-    public function recupererPuublicationsUtilisateur($idUtilisateur): array;
+    public function recupererPublicationsUtilisateur($idUtilisateur): array;
 
     /**
      * @throws ServiceException

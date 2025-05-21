@@ -6,7 +6,7 @@ use PDO;
 use TheFeed\Modele\DataObject\Utilisateur;
 use PDOStatement;
 
-class UtilisateurRepository implements UtilisateurRepositoryInteface
+class UtilisateurRepository implements UtilisateurRepositoryInterface
 {
 
     private ConnexionBaseDeDonneesInterface $connexionBaseDeDonnees;

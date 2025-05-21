@@ -12,10 +12,14 @@ use TheFeed\Service\Exception\ServiceException;
 use TheFeed\Service\PublicationService;
 use TheFeed\Service\PublicationServiceInterface;
 
+use Symfony\Component\DependencyInjection\ContainerInterface;
+
 class ControleurPublication extends ControleurGenerique
 {
 
-    public function __construct(private PublicationServiceInterface $publicationService) {}
+    public function __construct(ContainerInterface $container, private PublicationServiceInterface $publicationService) {
+        parent::__construct($container);
+    }
 
     #[Route(path: '/', name:'/', methods:["GET"])]
     #[Route(path: '/publications', name:'afficherListe', methods:["GET"])]
@@ -27,7 +31,7 @@ class ControleurPublication extends ControleurGenerique
 //            "pagetitle" => "The Feed",
 //            "cheminVueBody" => "publication/liste.php"
 //        ]);
-        return (new ControleurGenerique())->afficherTwig("publication/feed.html.twig", ["publications" => $publications]);
+        return $this->afficherTwig("publication/feed.html.twig", ["publications" => $publications]);
     }
 
     #[Route(path: '/publications', name:'creerDepuisFormulaire', methods:["POST"])]
@@ -38,11 +42,11 @@ class ControleurPublication extends ControleurGenerique
 
         try {
             $this->publicationService->creerPublication($idUtilisateurConnecte, $message);
-            return (new ControleurGenerique())->rediriger('creerDepuisFormulaire');
+            return $this->rediriger('creerDepuisFormulaire');
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
         }
-        return (new ControleurGenerique())->rediriger('afficherListe');
+        return $this->rediriger('afficherListe');
     }
 
 

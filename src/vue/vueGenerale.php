@@ -13,8 +13,6 @@ use TheFeed\Lib\Conteneur;
  */
 /** @var UrlGenerator $generateurUrl */
 $generateurUrl = Conteneur::recupererService("generateurUrl");
-/** @var UrlHelper $assistantUrl */
-$assistantUrl = Conteneur::recupererService("assistantUrl");
 ?>
 <!DOCTYPE html>
 <html lang="fr">

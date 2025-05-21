@@ -6,7 +6,7 @@ use TheFeed\Lib\ConnexionUtilisateur;
 use TheFeed\Lib\MotDePasse;
 use TheFeed\Modele\DataObject\Utilisateur;
 use TheFeed\Modele\Repository\UtilisateurRepository;
-use TheFeed\Modele\Repository\UtilisateurRepositoryInteface;
+use TheFeed\Modele\Repository\UtilisateurRepositoryInterface;
 use TheFeed\Service\Exception\ServiceException;
 
 class UtilisateurService implements UtilisateurServiceInterface
@@ -14,7 +14,7 @@ class UtilisateurService implements UtilisateurServiceInterface
 
     private UtilisateurRepository $utilisateurRepository;
 
-    public function __construct(UtilisateurRepositoryInteface $utilisateurRepository) {
+    public function __construct(UtilisateurRepositoryInterface $utilisateurRepository, private String $dossierPhotoDeProfil, private FileMovingServiceInterface $fileMovingService) {
         $this->utilisateurRepository = $utilisateurRepository;
     }
 
@@ -44,7 +44,7 @@ class UtilisateurService implements UtilisateurServiceInterface
                 throw new ServiceException("Mot de passe invalide!");
             }
             if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                throw new ServiceException("L'adresse mail est incorrecte:");
+                throw new ServiceException("L'adresse mail est incorrecte!");
             }
 
             $utilisateur = $this->utilisateurRepository->recupererParLogin($login);
@@ -68,8 +68,8 @@ class UtilisateurService implements UtilisateurServiceInterface
             // La photo de profil sera enregistrée avec un nom de fichier aléatoire
             $nomFichierPhoto = uniqid() . '.' . $extensionFichier;
             $source = $donneesPhotoDeProfil['tmp_name'];
-            $destination = __DIR__ . "/../../ressources/img/utilisateurs/$nomFichierPhoto";
-            move_uploaded_file($source, $destination);
+            $destination = "$this->dossierPhotoDeProfil/$nomFichierPhoto";
+            $this->fileMovingService->moveFile($source, $destination);
 
             $utilisateur = Utilisateur::construire($login, $mdpHache, $email, $nomFichierPhoto);
             $this->utilisateurRepository->ajouter($utilisateur);
