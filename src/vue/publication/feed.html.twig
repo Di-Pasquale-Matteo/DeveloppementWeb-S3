@@ -5,7 +5,7 @@
 {% block page_content %}
     <main id="the-feed-main">
         <div id="feed">
-            {% if utilisateur %}
+            {% if connexionUtilisateur.estConnecte() %}
             <form id="feedy-new" action="{{ route("creerDepuisFormulaire") }}" method="post">
                 <fieldset>
                     <legend>Nouveau feedy</legend>

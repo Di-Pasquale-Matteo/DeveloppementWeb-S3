@@ -3,8 +3,9 @@
 namespace TheFeed\Modele\DataObject;
 
 use DateTime;
+use JsonSerializable;
 
-class Publication
+class Publication implements JsonSerializable
 {
 
     private int $idPublication;
@@ -21,6 +22,17 @@ class Publication
     }
 
     public function __construct() {  }
+
+    public function jsonSerialize(): array{
+        return [
+            "idPublication" => $this->getIdPublication(),
+            "message" => $this->getMessage(),
+            "date" => $this->getDate()->format('d F Y'),
+            "auteur" => [
+                "idUtilisateur" => $this->getAuteur()->getIdUtilisateur(),
+            ],
+        ];
+    }
 
     public function getIdPublication(): int
     {

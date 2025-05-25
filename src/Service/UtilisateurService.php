@@ -2,7 +2,7 @@
 
 namespace TheFeed\Service;
 
-use TheFeed\Lib\ConnexionUtilisateur;
+use TheFeed\Lib\ConnexionUtilisateurSession;
 use TheFeed\Lib\MotDePasse;
 use TheFeed\Modele\DataObject\Utilisateur;
 use TheFeed\Modele\Repository\UtilisateurRepository;
@@ -24,7 +24,7 @@ class UtilisateurService implements UtilisateurServiceInterface
     public function recupererUtilisateurParId($idUtilisateur, $autoriserNull): ?Utilisateur {
         $utilisateur = $this->utilisateurRepository->recupererParClePrimaire($idUtilisateur);
         if (!$autoriserNull && $utilisateur == null) {
-            throw new ServiceException("L'utilisateur n'existe pas!");
+            throw new ServiceException("L'utilisateur n'existe pas!", 404);
         }
         return $utilisateur;
     }
@@ -81,32 +81,22 @@ class UtilisateurService implements UtilisateurServiceInterface
     /**
      * @throws ServiceException
      */
-    public function connecterUtilisateur($login, $motDePasse): void {
+    public function verifierIdentifiantUtilisateur($login, $motDePasse): int {
         if (!(isset($login) && isset($motDePasse))) {
-            throw new ServiceException("Login ou mot de passe manquant.");
+            throw new ServiceException("Login ou mot de passe manquant.", 401);
         }
 
         /** @var Utilisateur $utilisateur */
         $utilisateur = $this->utilisateurRepository->recupererParLogin($login);
 
         if ($utilisateur == null) {
-            throw new ServiceException("Login inconnu.");
+            throw new ServiceException("Login inconnu.", 401);
         }
 
         if (!MotDePasse::verifier($motDePasse, $utilisateur->getMdpHache())) {
-            throw new ServiceException("Mot de passe incorrect.");
+            throw new ServiceException("Mot de passe incorrect.", 401);
         }
 
-        ConnexionUtilisateur::connecter($utilisateur->getIdUtilisateur());
-    }
-
-    /**
-     * @throws ServiceException
-     */
-    public function deconnecterUtilisateur(): void {
-        if (!ConnexionUtilisateur::estConnecte()) {
-            throw new ServiceException("Utilisateur non connecté.");
-        }
-        ConnexionUtilisateur::deconnecter();
+        return $utilisateur->getIdUtilisateur();
     }
 }

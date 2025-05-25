@@ -38,11 +38,19 @@ services:
 
   TheFeed\Controleur\ControleurPublication:
     class: TheFeed\Controleur\ControleurPublication
-    arguments: [ '@service_container', '@TheFeed\Service\PublicationService' ]
+    arguments: [ '@service_container', '@TheFeed\Service\PublicationService', '@TheFeed\Lib\ConnexionUtilisateurSession' ]
 
   TheFeed\Controleur\ControleurUtilisateur:
     class: TheFeed\Controleur\ControleurUtilisateur
-    arguments: [ '@service_container', '@TheFeed\Service\UtilisateurService', '@TheFeed\Service\PublicationService' ]
+    arguments: [ '@service_container', '@TheFeed\Service\UtilisateurService', '@TheFeed\Service\PublicationService', '@TheFeed\Lib\ConnexionUtilisateurSession', '@TheFeed\Lib\ConnexionUtilisateurJWT' ]
+
+  TheFeed\Controleur\ControleurPublicationAPI:
+    class: TheFeed\Controleur\ControleurPublicationAPI
+    arguments: [ '@service_container', '@TheFeed\Service\PublicationService', '@TheFeed\Lib\ConnexionUtilisateurJWT' ]
+
+  TheFeed\Controleur\ControleurUtilisateurAPI:
+    class: TheFeed\Controleur\ControleurUtilisateurAPI
+    arguments: [ '@service_container', '@TheFeed\Service\UtilisateurService', '@TheFeed\Lib\ConnexionUtilisateurJWT' ]
 
   #Twig
   Twig\Loader\FilesystemLoader:
@@ -56,3 +64,11 @@ services:
         autoescape: 'html'
         strict_variables: true
         debug: true
+
+  #Lib
+  TheFeed\Lib\ConnexionUtilisateurSession:
+    class: TheFeed\Lib\ConnexionUtilisateurSession
+
+  TheFeed\Lib\ConnexionUtilisateurJWT:
+    class: TheFeed\Lib\ConnexionUtilisateurJWT
+

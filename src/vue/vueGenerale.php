@@ -2,7 +2,7 @@
 
 use Symfony\Component\HttpFoundation\UrlHelper;
 use Symfony\Component\Routing\Generator\UrlGenerator;
-use TheFeed\Lib\ConnexionUtilisateur;
+use TheFeed\Lib\ConnexionUtilisateurSession;
 use TheFeed\Lib\Conteneur;
 
 /**
@@ -30,14 +30,14 @@ $generateurUrl = Conteneur::recupererService("generateurUrl");
             <nav>
                 <a href="<?= $generateurUrl->generate("afficherListe"); ?>">Accueil</a>
                 <?php
-                if (!ConnexionUtilisateur::estConnecte()) {
+                if (!ConnexionUtilisateurSession::estConnecte()) {
                 ?>
                     <a href="<?= $generateurUrl->generate("afficherFormulaireCreation"); ?>">Inscription</a>
                     <a href="<?= $generateurUrl->generate("afficherFormulaireConnexion"); ?>">Connexion</a>
                 <?php
                 } else {
                 ?>
-                    <a href="<?= $generateurUrl->generate("afficherPublications", ["idUtilisateur" => ConnexionUtilisateur::getIdUtilisateurConnecte()]); ?>">Ma
+                    <a href="<?= $generateurUrl->generate("afficherPublications", ["idUtilisateur" => ConnexionUtilisateurSession::getIdUtilisateurConnecte()]); ?>">Ma
                         page</a>
                     <a href="<?= $generateurUrl->generate("deconnecter")?>">Déconnexion</a>
                 <?php } ?>

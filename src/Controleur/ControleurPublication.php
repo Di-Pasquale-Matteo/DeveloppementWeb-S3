@@ -3,7 +3,8 @@
 namespace TheFeed\Controleur;
 
 use Symfony\Component\Routing\Attribute\Route;
-use TheFeed\Lib\ConnexionUtilisateur;
+use TheFeed\Lib\ConnexionUtilisateurInterface;
+use TheFeed\Lib\ConnexionUtilisateurSession;
 use TheFeed\Lib\MessageFlash;
 use TheFeed\Modele\DataObject\Publication;
 use TheFeed\Modele\Repository\PublicationRepository;
@@ -17,7 +18,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 class ControleurPublication extends ControleurGenerique
 {
 
-    public function __construct(ContainerInterface $container, private PublicationServiceInterface $publicationService) {
+    public function __construct(ContainerInterface $container, private PublicationServiceInterface $publicationService, private readonly ConnexionUtilisateurInterface $connexionUtilisateur) {
         parent::__construct($container);
     }
 
@@ -37,7 +38,7 @@ class ControleurPublication extends ControleurGenerique
     #[Route(path: '/publications', name:'creerDepuisFormulaire', methods:["POST"])]
     public function creerDepuisFormulaire(): Response
     {
-        $idUtilisateurConnecte = ConnexionUtilisateur::getIdUtilisateurConnecte();
+        $idUtilisateurConnecte = $this->connexionUtilisateur->getIdUtilisateurConnecte();
         $message = $_POST['message'];
 
         try {

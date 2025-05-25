@@ -10,6 +10,11 @@
             <span> - </span>
             <span>{{ pub.date|date("d F Y") }}</span>
             <p>{{pub.message}}</p>
+            {% if connexionUtilisateur.estConnecte() and pub.auteur.idUtilisateur == connexionUtilisateur.getIdUtilisateurConnecte() %}
+                <button class="delete-feedy" data-id-publication="{{ pub.idPublication }}">
+                    Supprimer
+                </button>
+            {% endif %}
         </div>
     </div>
 </div>

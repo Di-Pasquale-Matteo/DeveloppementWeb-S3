@@ -2,7 +2,7 @@
 
 use Symfony\Component\HttpFoundation\UrlHelper;
 use Symfony\Component\Routing\Generator\UrlGenerator;
-use TheFeed\Lib\ConnexionUtilisateur;
+use TheFeed\Lib\ConnexionUtilisateurSession;
 use TheFeed\Lib\Conteneur;
 use TheFeed\Modele\DataObject\Publication;
 
@@ -17,7 +17,7 @@ $assistantUrl = Conteneur::recupererService("assistantUrl");
 <main id="the-feed-main">
     <div id="feed">
         <?php
-        if (ConnexionUtilisateur::estConnecte()) {
+        if (ConnexionUtilisateurSession::estConnecte()) {
         ?>
             <form id="feedy-new" action="<?= $generateurUrl->generate("creerDepuisFormulaire"); ?>" method="post">
                 <fieldset>

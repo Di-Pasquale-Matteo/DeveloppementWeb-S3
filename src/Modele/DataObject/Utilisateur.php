@@ -2,7 +2,9 @@
 
 namespace TheFeed\Modele\DataObject;
 
-class Utilisateur
+use JsonSerializable;
+
+class Utilisateur implements JsonSerializable
 {
 
 
@@ -14,6 +16,15 @@ class Utilisateur
 
     public function __construct()
     {
+    }
+
+    public function jsonSerialize(): array
+    {
+        return [
+            "idUtilisateur" => $this->getIdUtilisateur(),
+            "login" => $this->getLogin(),
+            "nomPhotoDeProfil" => $this->getNomPhotoDeProfil()
+        ];
     }
 
     public static function construire(string $login,

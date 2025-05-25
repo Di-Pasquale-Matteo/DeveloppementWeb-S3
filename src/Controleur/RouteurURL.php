@@ -14,7 +14,7 @@ use Symfony\Component\Routing\Generator\UrlGenerator;
 use Symfony\Component\Routing\RequestContext;
 use Symfony\Component\Routing\Matcher\UrlMatcher;
 use Symfony\Component\HttpKernel\Controller\ArgumentResolver;
-use TheFeed\Lib\ConnexionUtilisateur;
+use TheFeed\Lib\ConnexionUtilisateurSession;
 use TheFeed\Lib\Conteneur;
 
 use Symfony\Component\Config\FileLocator;
@@ -64,7 +64,7 @@ class RouteurURL
         $twig=$conteneur->get('Twig\Environment');
         $twig->addFunction(new TwigFunction('route', $generateurUrl->generate(...)));
         $twig->addFunction(new TwigFunction('asset', $assistantUrl->getAbsoluteUrl(...)));
-        $twig->addGlobal('utilisateur', ConnexionUtilisateur::getIdUtilisateurConnecte());
+        $twig->addGlobal('connexionUtilisateur', new ConnexionUtilisateurSession());
         $twig->addGlobal('messagesFlash', new MessageFlash());
 
         try {

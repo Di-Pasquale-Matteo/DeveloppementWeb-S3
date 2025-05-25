@@ -4,7 +4,8 @@ namespace TheFeed\Controleur;
 
 use Symfony\Component\Routing\Attribute\Route;
 use TheFeed\Configuration\Configuration;
-use TheFeed\Lib\ConnexionUtilisateur;
+use TheFeed\Lib\ConnexionUtilisateurInterface;
+use TheFeed\Lib\ConnexionUtilisateurSession;
 use TheFeed\Lib\MessageFlash;
 use TheFeed\Lib\MotDePasse;
 use TheFeed\Modele\DataObject\Utilisateur;
@@ -24,8 +25,12 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 class ControleurUtilisateur extends ControleurGenerique
 {
 
-    public function __construct(ContainerInterface $container, private UtilisateurServiceInterface $utilisateurService,
-        private PublicationServiceInterface $publicationService){
+    public function __construct(
+        ContainerInterface $container,
+        private UtilisateurServiceInterface $utilisateurService,
+        private PublicationServiceInterface $publicationService,
+        private readonly ConnexionUtilisateurInterface $connexionUtilisateurSession,
+        private readonly ConnexionUtilisateurInterface $connexionUtilisateurJWT){
         parent::__construct($container);
     }
 
@@ -87,7 +92,9 @@ class ControleurUtilisateur extends ControleurGenerique
         $login = $_POST['login'] ?? null;
         $motDePasse = $_POST['mot-de-passe'] ?? null;
         try{
-            $this->utilisateurService->connecterUtilisateur($login, $motDePasse);
+            $idUtilisateur = $this->utilisateurService->verifierIdentifiantUtilisateur($login, $motDePasse);
+            $this->connexionUtilisateurSession->connecter($idUtilisateur);
+            $this->connexionUtilisateurJWT->connecter($idUtilisateur);
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
             return $this->rediriger("afficherFormulaireConnexion");
@@ -99,13 +106,13 @@ class ControleurUtilisateur extends ControleurGenerique
     #[Route(path: '/deconnexion', name:'deconnecter', methods:["GET"])]
     public function deconnecter(): Response
     {
-        try {
-            $this->utilisateurService->deconnecterUtilisateur();
-        } catch (ServiceException $e) {
-            MessageFlash::ajouter("error", $e->getMessage());
-            return $this->rediriger("afficherListe");
+        if (!$this->connexionUtilisateurSession->estConnecte() && !$this->connexionUtilisateurJWT->estConnecte()) {
+            MessageFlash::ajouter("error", "Utilisateur non connecté.");
+            return $this->rediriger('afficherListe');
         }
+        $this->connexionUtilisateurSession->deconnecter();
+        $this->connexionUtilisateurJWT->deconnecter();
         MessageFlash::ajouter("success", "L'utilisateur a bien été déconnecté.");
-        return $this->rediriger("afficherListe");
+        return $this->rediriger('afficherListe');
     }
 }

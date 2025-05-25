@@ -20,10 +20,6 @@ interface UtilisateurServiceInterface
     /**
      * @throws ServiceException
      */
-    public function connecterUtilisateur($login, $motDePasse): void;
+    public function verifierIdentifiantUtilisateur($login, $motDePasse): int;
 
-    /**
-     * @throws ServiceException
-     */
-    public function deconnecterUtilisateur(): void;
 }
